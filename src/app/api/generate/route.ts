@@ -158,7 +158,7 @@ function buildPrompt(params: GenerateRequest): string {
     prompt += `Target audience: ${targetAudience}\n\n`
   }
 
-  if (keywords.length > 0) {
+  if (keywords && keywords.length > 0) {
     prompt += `Include these keywords naturally: ${keywords.join(', ')}\n\n`
   }
 
@@ -192,7 +192,7 @@ async function generateHashtags(topic: string, platform: string): Promise<string
   }
 
   const platformHashtags = baseHashtags[platform as keyof typeof baseHashtags] || []
-  
+
   // Generate topic-specific hashtags
   const topicWords = topic.toLowerCase().split(' ')
   const topicHashtags = topicWords
@@ -251,9 +251,9 @@ function getPlatformOptimizations(platform: string, contentType: string) {
 
 function generateFallbackContent(params: GenerateRequest): string {
   const { platform, contentType, topic, tone } = params
-  
+
   return `🚀 ${topic}\n\nThis is a ${tone} ${contentType} created for ${platform}. ` +
-         `Our AI-powered content generation system creates engaging posts tailored to your specific platform and audience.\n\n` +
-         `✨ Key benefits:\n• Platform-optimized content\n• Trending hashtags\n• Engagement-focused copy\n\n` +
-         `#ContentGeneration #AI #SocialMedia #${platform.charAt(0).toUpperCase() + platform.slice(1)}`
+    `Our AI-powered content generation system creates engaging posts tailored to your specific platform and audience.\n\n` +
+    `✨ Key benefits:\n• Platform-optimized content\n• Trending hashtags\n• Engagement-focused copy\n\n` +
+    `#ContentGeneration #AI #SocialMedia #${platform.charAt(0).toUpperCase() + platform.slice(1)}`
 }

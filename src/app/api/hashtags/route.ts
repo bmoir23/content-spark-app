@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     }
 
     const hashtags = await generateHashtags(topic, platform, count, style)
-    
+
     return NextResponse.json({
       success: true,
       data: {
@@ -37,9 +37,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const platform = searchParams.get('platform') || 'instagram'
     const category = searchParams.get('category') || 'general'
-    
+
     const trendingHashtags = await getTrendingHashtags(platform, category)
-    
+
     return NextResponse.json({
       success: true,
       data: {
@@ -59,60 +59,60 @@ export async function GET(request: NextRequest) {
 }
 
 async function generateHashtags(
-  topic: string, 
-  platform: string = 'instagram', 
-  count: number = 10, 
+  topic: string,
+  platform: string = 'instagram',
+  count: number = 10,
   style: string = 'mixed'
 ): Promise<string[]> {
-  
+
   // Clean and process the topic
   const cleanTopic = topic.toLowerCase().trim()
   const topicWords = cleanTopic.split(/\s+/).filter(word => word.length > 2)
-  
+
   let hashtags: string[] = []
-  
+
   // Generate topic-specific hashtags
   hashtags.push(...generateTopicHashtags(topicWords))
-  
+
   // Add platform-specific hashtags
   hashtags.push(...getPlatformHashtags(platform))
-  
+
   // Add style-specific hashtags
   hashtags.push(...getStyleHashtags(style, cleanTopic))
-  
+
   // Add trending/popular hashtags
   hashtags.push(...getTrendingForTopic(cleanTopic, platform))
-  
+
   // Add niche/long-tail hashtags
   hashtags.push(...getNicheHashtags(topicWords, platform))
-  
+
   // Remove duplicates and format
-  const uniqueHashtags = [...new Set(hashtags)]
+  const uniqueHashtags = Array.from(new Set(hashtags))
     .map(tag => formatHashtag(tag))
     .filter(tag => tag.length > 1 && tag.length <= 100) // Instagram limit
-  
+
   // Sort by relevance and popularity
   const sortedHashtags = sortHashtagsByRelevance(uniqueHashtags, cleanTopic, platform)
-  
+
   return sortedHashtags.slice(0, count)
 }
 
 function generateTopicHashtags(words: string[]): string[] {
   const hashtags: string[] = []
-  
+
   // Single word hashtags
   words.forEach(word => {
     hashtags.push(word)
     hashtags.push(word + 's') // plural
     hashtags.push(word + 'ing') // gerund
   })
-  
+
   // Compound hashtags
   if (words.length > 1) {
     hashtags.push(words.join(''))
     hashtags.push(words.slice(0, 2).join(''))
   }
-  
+
   // Topic variations
   words.forEach(word => {
     hashtags.push(`${word}tips`)
@@ -122,7 +122,7 @@ function generateTopicHashtags(words: string[]): string[] {
     hashtags.push(`daily${word}`)
     hashtags.push(`${word}community`)
   })
-  
+
   return hashtags
 }
 
@@ -159,7 +159,7 @@ function getPlatformHashtags(platform: string): string[] {
       'discussion', 'group', 'page', 'engagement'
     ]
   }
-  
+
   return platformHashtags[platform] || platformHashtags.instagram
 }
 
@@ -190,7 +190,7 @@ function getStyleHashtags(style: string, topic: string): string[] {
       'great', 'wonderful', 'incredible', 'fantastic', 'excellent'
     ]
   }
-  
+
   return styleHashtags[style] || styleHashtags.mixed
 }
 
@@ -205,70 +205,70 @@ function getTrendingForTopic(topic: string, platform: string): string[] {
     'business': ['business', 'entrepreneur', 'startup', 'success', 'growth', 'innovation', 'leadership'],
     'technology': ['tech', 'technology', 'innovation', 'digital', 'software', 'gadgets', 'future']
   }
-  
+
   for (const [key, hashtags] of Object.entries(trendingMap)) {
     if (topic.includes(key)) {
       return hashtags
     }
   }
-  
+
   return ['trending', 'viral', 'popular', 'amazing', 'awesome']
 }
 
 function getNicheHashtags(words: string[], platform: string): string[] {
   const niche: string[] = []
-  
+
   words.forEach(word => {
     // Add location-based if applicable
     niche.push(`${word}usa`, `${word}global`, `${word}worldwide`)
-    
+
     // Add time-based
     niche.push(`${word}2024`, `${word}today`, `${word}now`)
-    
+
     // Add community-based
     niche.push(`${word}community`, `${word}lovers`, `${word}fans`)
-    
+
     // Add action-based
     niche.push(`${word}goals`, `${word}journey`, `${word}challenge`)
   })
-  
+
   return niche
 }
 
 function formatHashtag(tag: string): string {
   // Remove special characters and spaces
   const cleaned = tag.replace(/[^a-zA-Z0-9]/g, '')
-  
+
   // Ensure it starts with a letter
   if (!/^[a-zA-Z]/.test(cleaned)) {
     return ''
   }
-  
+
   return cleaned.toLowerCase()
 }
 
 function sortHashtagsByRelevance(hashtags: string[], topic: string, platform: string): string[] {
   const topicWords = topic.toLowerCase().split(/\s+/)
-  
+
   return hashtags.sort((a, b) => {
     let scoreA = 0
     let scoreB = 0
-    
+
     // Higher score for hashtags that contain topic words
     topicWords.forEach(word => {
       if (a.includes(word)) scoreA += 10
       if (b.includes(word)) scoreB += 10
     })
-    
+
     // Higher score for shorter hashtags (more likely to be popular)
     scoreA += Math.max(0, 20 - a.length)
     scoreB += Math.max(0, 20 - b.length)
-    
+
     // Platform-specific scoring
     const platformBonus = getPlatformHashtags(platform)
     if (platformBonus.includes(a)) scoreA += 5
     if (platformBonus.includes(b)) scoreB += 5
-    
+
     return scoreB - scoreA
   })
 }
@@ -292,7 +292,7 @@ async function getTrendingHashtags(platform: string, category: string): Promise<
       tech: ['technology', 'AI', 'innovation', 'digital', 'software', 'startup', 'tech', 'automation', 'future', 'disruption']
     }
   }
-  
+
   const platformTrending = trending[platform] || trending.instagram
   return platformTrending[category] || platformTrending.general
 }
